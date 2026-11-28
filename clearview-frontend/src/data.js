@@ -1,6 +1,6 @@
 // Synthetic demo business: polymer-based packaging, made to order for B2B (food, pharma, FMCG).
 export const SECTORS = ['Manufacturing', 'Trading', 'Retail', 'Services', 'Agriculture']
-export const LANGS = ['English', 'हिन्दी', 'ଓଡ଼ିଆ']
+export const LANGS = ['English', 'हिन्दी']
 
 export const OPERATIONS = {
   'Supply chain': {

@@ -4,8 +4,9 @@ import Logo from './Logo.jsx'
 
 const STEPS = [
   { key: 'lang', q: () => 'Hello! Welcome! Namaste! Which language do you prefer?', why: 'You can switch any time. You can also speak instead of typing later.', type: 'options', options: LANGS },
-  { key: 'name', q: () => 'What should I call you?', why: 'Just a first name is fine.', type: 'text', ph: 'Your name' },
-  { key: 'business', q: (a) => `Hey ${a.name}! What is the name of your business?`, why: 'This is how ClearView will refer to your business.', type: 'text', ph: 'Business name' },
+ { key: 'name', q: () => 'What should I call you?', why: 'Just a first name is fine.', type: 'text', ph: 'Your name' },
+{ key: 'email', q: () => 'What is your email address?', why: 'This identifies your ClearView workspace.', type: 'text', ph: 'you@example.com' },
+{ key: 'business', q: (a) => `Hey ${a.name}! What is the name of your business?`, why: 'This is how ClearView will refer to your business.', type: 'text', ph: 'Business name' },
   { key: 'sector', q: () => 'Nice name. What sector does it belong to?', why: 'ClearView watches different news and prices for each sector.', type: 'options', options: SECTORS, other: true },
   { key: 'makes', q: () => 'What do you make, and who do you sell to?', why: 'A rough answer is enough. You can correct it later.', type: 'text', ph: 'e.g. Plastic packaging for food and pharma companies', area: true },
   { key: 'place', q: () => 'Where do you operate?', why: 'Weather, rules and prices depend on the place.', type: 'text', ph: 'City and state' },
@@ -19,10 +20,32 @@ export default function Onboarding({ onDone }) {
   const [files, setFiles] = useState([])
   const [over, setOver] = useState(false)
   const inputRef = useRef(null)
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState('')
+
+  const finish = () => {
+  setSaving(true);
+  setErr('');
+
+  onDone({
+    ...a,
+    files,
+  });
+
+  setSaving(false);
+};
   const total = STEPS.length + 1
   const step = STEPS[i]
-  const canNext = !step || step.type === 'files' || (a[step.key] || '').trim().length > 0
-
+  const canNext =
+  !step ||
+  step.type === 'files' ||
+  (
+    (a[step.key] || '').trim().length > 0 &&
+    (
+      step.key !== 'email' ||
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email || '')
+    )
+  );
   useEffect(() => { const t = setTimeout(() => inputRef.current?.focus(), 500); return () => clearTimeout(t) }, [i])
   const next = () => canNext && setI((x) => Math.min(x + 1, total - 1))
   const set = (v) => setA((p) => ({ ...p, [step.key]: v }))
@@ -70,7 +93,13 @@ export default function Onboarding({ onDone }) {
               <div className="summary">
                 {[['Business', a.business], ['Sector', a.sector], ['Makes', a.makes], ['Location', a.place], ['Records added', files.length ? `${files.length} file(s)` : 'None yet']].map(([k, v]) => <p key={k}><span>{k}</span>{v}</p>)}
               </div>
-              <div className="row"><button className="next" onClick={() => onDone({ ...a, files })}>Open ClearView</button><button className="back" onClick={() => setI(idx - 1)}>Back</button></div>
+              {err && <p className="why" style={{ color: '#c0392b' }}>{err}</p>}
+     <div className="row">
+       <button className="next" disabled={saving} onClick={finish}>
+         {saving ? 'Saving...' : 'Open ClearView'}
+       </button>
+       <button className="back" disabled={saving} onClick={() => setI(i - 1)}>Back</button>
+     </div>
             </>) : (<>
               {body(s, idx)}
               <div className="row">
